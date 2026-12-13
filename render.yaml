@@ -1,0 +1,16 @@
+services:
+  - type: web
+    name: dilkusha-clinic-agent
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: ADMIN_KEY
+        generateValue: true
+      - key: DATABASE_PATH
+        value: /var/data/clinic_appointments.db
+    disk:
+      name: clinic-data
+      mountPath: /var/data
+      sizeGB: 1

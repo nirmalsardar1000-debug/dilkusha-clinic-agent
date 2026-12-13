@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dilkusha Clinic | Appointment Assistant</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#172033;background:#f3f7fb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:18px}
+.shell{width:min(100%,520px);background:white;border-radius:22px;overflow:hidden;box-shadow:0 18px 55px #19324b18}
+.head{background:linear-gradient(130deg,#075985,#0f766e);color:white;padding:24px}
+.head h1{font-size:22px;margin:0 0 6px}.head p{margin:0;opacity:.9;font-size:13px}
+.status{font-size:12px;margin-top:14px;display:flex;align-items:center;gap:7px}.dot{width:8px;height:8px;border-radius:50%;background:#86efac}
+.chat{height:470px;overflow:auto;padding:18px;background:#f8fafc}
+.msg{max-width:88%;padding:12px 14px;border-radius:16px;margin:10px 0;white-space:pre-wrap;line-height:1.5;font-size:14px}
+.bot{background:white;border:1px solid #e5eaf0;border-bottom-left-radius:4px}
+.user{background:#dff5ef;margin-left:auto;border-bottom-right-radius:4px}
+.controls{display:flex;gap:8px;padding:14px;border-top:1px solid #e8edf2}
+input{min-width:0;flex:1;border:1px solid #cbd5e1;border-radius:12px;padding:13px;font-size:14px;outline:none}
+input:focus{border-color:#0f766e}button{border:0;border-radius:12px;background:#0f766e;color:white;padding:0 18px;font-weight:700;cursor:pointer}
+button:disabled{opacity:.5;cursor:wait}.foot{text-align:center;padding:0 12px 14px;color:#64748b;font-size:11px}
+.quick{padding:0 14px 12px;display:flex;gap:8px;flex-wrap:wrap}.quick button{padding:8px 11px;background:#e6f4f1;color:#075e54;font-size:12px}
+</style>
+</head>
+<body>
+<div class="shell">
+  <header class="head">
+    <h1>DILKUSHA CLINIC</h1>
+    <p>Online Appointment Assistant</p>
+    <div class="status"><span class="dot"></span> Appointment assistance available</div>
+  </header>
+  <main class="chat" id="chat" aria-live="polite">
+    <div class="msg bot">নমস্কার! Dilkusha Clinic-এ স্বাগতম। আমি আপনার Appointment বুক করতে সাহায্য করব। আপনার সম্পূর্ণ নাম কী?</div>
+  </main>
+  <div class="quick">
+    <button onclick="sendQuick('General Medicine')">General Medicine</button>
+    <button onclick="sendQuick('ENT Specialist')">ENT</button>
+    <button onclick="sendQuick('Child Specialist')">Child Specialist</button>
+    <button onclick="sendQuick('RESTART')">Restart</button>
+  </div>
+  <form class="controls" id="form">
+    <input id="message" placeholder="আপনার উত্তর লিখুন..." autocomplete="off" required>
+    <button id="send" type="submit">Send</button>
+  </form>
+  <div class="foot">Appointment request will be confirmed by clinic staff by phone.</div>
+</div>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('message'), send=document.getElementById('send');
+const sessionId=(crypto.randomUUID?crypto.randomUUID():'session-'+Date.now());
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;chat.appendChild(d);chat.scrollTop=chat.scrollHeight}
+async function sendMessage(value){
+  const text=value.trim(); if(!text)return;
+  add(text,'user'); input.value=''; send.disabled=true;
+  try{
+    const r=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session_id:sessionId,message:text})});
+    const data=await r.json(); if(!r.ok)throw new Error(data.detail||'Server error');
+    add(data.reply,'bot');
+  }catch(e){add('দুঃখিত, সার্ভারের সঙ্গে যোগাযোগ করা যাচ্ছে না। পরে আবার চেষ্টা করুন।','bot')}
+  finally{send.disabled=false;input.focus()}
+}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();sendMessage(input.value)});
+function sendQuick(v){sendMessage(v)}
+</script>
+</body></html>
